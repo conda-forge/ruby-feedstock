@@ -41,6 +41,17 @@ make -j ${CPU_COUNT}
 # make check
 make install
 
+if [[ "${target_platform}" == osx-* ]]; then
+  # mkmf runs compilers and test programs with this variable set to $PREFIX/lib.
+  # DYLD_LIBRARY_PATH makes our libraries (e.g. libiconv) shadow the ones from
+  # macOS, which breaks system tools. The fallback variable still lets test
+  # programs find libruby, but does not override any library.
+  rbconfig=$(ls "${PREFIX}"/lib/ruby/*/*/rbconfig.rb)
+  sed -i.bak 's/CONFIG\["LIBPATHENV"\] = "DYLD_LIBRARY_PATH"/CONFIG["LIBPATHENV"] = "DYLD_FALLBACK_LIBRARY_PATH"/' "${rbconfig}"
+  rm "${rbconfig}.bak"
+  grep -q '"DYLD_FALLBACK_LIBRARY_PATH"' "${rbconfig}"
+fi
+
 mkdir -p $PREFIX/etc
 mkdir -p $PREFIX/share/rubygems/bin/
 ln -s $PREFIX/bin/ruby $PREFIX/share/rubygems/bin/ruby
