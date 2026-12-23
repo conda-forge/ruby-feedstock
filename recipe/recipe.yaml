@@ -83,10 +83,13 @@ tests:
           then: native/bare_path.bat
     script:
       - ruby --version
-      - gem --version
-      - ruby -e 'puts "Hi, from Ruby!"'
-      - ruby -r rubygems -e 'puts "Has gems."; exit 0'
-      - ruby -r fiddle -r openssl -r yaml -r zlib -e 'puts "Has all dependencies."; exit 0'
+      # gem is a batch file on Windows. Without `call`, the remaining tests are skipped.
+      - if: win
+        then: call gem --version
+        else: gem --version
+      - ruby -e "puts 'Hi, from Ruby!'"
+      - ruby -r rubygems -e "puts 'Has gems.'; exit 0"
+      - ruby -r fiddle -r openssl -r yaml -r zlib -e "puts 'Has all dependencies.'; exit 0"
       - if: unix
         then:
       # Tests it can build libraries with native dependencies
