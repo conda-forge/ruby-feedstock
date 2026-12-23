@@ -34,11 +34,6 @@ def make_gem(name, files, extensions = [])
   run!(*GEM, "build", "#{name}.gemspec")
 end
 
-prefix = File.realpath(ENV.fetch("PREFIX"))
-gem_dir = File.realpath(run!(RbConfig.ruby, "-e", "puts Gem.dir"))
-expected = File.join(prefix, "share", "rubygems")
-abort "gem dir is #{gem_dir}, not #{expected}" unless gem_dir.casecmp?(expected)
-
 # the gems bundled with Ruby are still found
 run!(RbConfig.ruby, "-e", "gem 'minitest'; require 'minitest'; require 'json'; require 'bundler'")
 
@@ -46,6 +41,12 @@ Dir.mktmpdir do |dir|
   Dir.chdir(dir) do
     make_gem("cf_pure_test", { "lib/cf_pure_test.rb" => "CF_PURE_TEST = 1\n" })
     run!(*GEM, "install", "-N", "-l", "cf_pure_test-1.0.0.gem")
+
+    # the directory may not exist before the first gem is installed
+    gem_dir = File.realpath(run!(RbConfig.ruby, "-e", "puts Gem.dir"))
+    expected = File.join(File.realpath(ENV.fetch("PREFIX")), "share", "rubygems")
+    abort "gem dir is #{gem_dir}, not #{expected}" unless gem_dir.casecmp?(expected)
+
     run!(RbConfig.ruby, "-e", "require 'cf_pure_test'")
     run!(*GEM, "uninstall", "-x", "cf_pure_test")
 
