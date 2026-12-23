@@ -14,7 +14,7 @@ source:
     - 0001-fix-rubygems-generate-plugins-nil.patch
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -59,6 +59,17 @@ requirements:
       - ${{ compiler('cxx') }}
 
 tests:
+  - package_contents:
+      files:
+        - if: win
+          then:
+            - Library/bin/ruby.exe
+            - Library/bin/gem.cmd
+            - Library/lib/ruby/${{ major_minor }}.0/rubygems/defaults/operating_system.rb
+          else:
+            - bin/ruby
+            - bin/gem
+            - lib/ruby/${{ major_minor }}.0/rubygems/defaults/operating_system.rb
   - requirements:
       run:
         - ${{ compiler('c') }}
@@ -69,12 +80,19 @@ tests:
       recipe:
         - native/hello.c
         - native/config.rb
+        - native/libpath.rb
+        - native/gem_home.rb
+        - if: win
+          then: native/bare_path.bat
     script:
       - ruby --version
-      - gem --version
-      - ruby -e 'puts "Hi, from Ruby!"'
-      - ruby -r rubygems -e 'puts "Has gems."; exit 0'
-      - ruby -r fiddle -r openssl -r yaml -r zlib -e 'puts "Has all dependencies."; exit 0'
+      # gem is a batch file on Windows. Without `call`, the remaining tests are skipped.
+      - if: win
+        then: call gem --version
+        else: gem --version
+      - ruby -e "puts 'Hi, from Ruby!'"
+      - ruby -r rubygems -e "puts 'Has gems.'; exit 0"
+      - ruby -r fiddle -r openssl -r yaml -r zlib -e "puts 'Has all dependencies.'; exit 0"
       - if: unix
         then:
       # Tests it can build libraries with native dependencies
@@ -83,6 +101,12 @@ tests:
           - ruby config.rb
           - make
           - ruby -r ./hello.so -e 'hello'
+          - ruby libpath.rb
+          - ruby gem_home.rb
+        else:
+          - call native\bare_path.bat
+          - if %errorlevel% neq 0 exit /b %errorlevel%
+          - ruby native\gem_home.rb
 about:
   homepage: https://www.ruby-lang.org/
   license: BSD-2-Clause
@@ -91,6 +115,11 @@ about:
   description: |
     A dynamic, open source programming language with a focus on simplicity and productivity.
     It has an elegant syntax that is natural to read and easy to write.
+
+    Gems are installed to `$PREFIX/share/rubygems`. To install gems with native
+    extensions on Linux and macOS, add the conda-forge compilers to the
+    environment that contains Ruby, for example with
+    `conda install -c conda-forge compilers make` or `pixi add compilers make`.
   documentation: https://www.ruby-lang.org/en/documentation/
   repository: https://svn.ruby-lang.org/cgi-bin/viewvc.cgi/
 
