@@ -16,6 +16,11 @@ Documentation: https://www.ruby-lang.org/en/documentation/
 A dynamic, open source programming language with a focus on simplicity and productivity.
 It has an elegant syntax that is natural to read and easy to write.
 
+Gems are installed to `$PREFIX/share/rubygems`. To install gems with native
+extensions on Linux and macOS, add the conda-forge compilers to the
+environment that contains Ruby, for example with
+`conda install -c conda-forge compilers make` or `pixi add compilers make`.
+
 Current build status
 ====================
 
