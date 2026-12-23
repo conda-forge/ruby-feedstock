@@ -17,7 +17,7 @@ source:
     - 0002-load-gem-prelude-without-builtin-binary.patch
 
 build:
-  number: 2
+  number: 3
 
 requirements:
   build:
@@ -62,6 +62,12 @@ requirements:
       - ${{ compiler('cxx') }}
 
 tests:
+  - if: win
+    then:
+      package_contents:
+        files:
+          - Library/bin/ruby.exe
+          - Library/bin/gem.cmd
   - requirements:
       run:
         - ${{ compiler('c') }}
@@ -73,6 +79,8 @@ tests:
         - native/hello.c
         - native/config.rb
         - native/libpath.rb
+        - if: win
+          then: native/bare_path.bat
     script:
       - ruby --version
       - gem --version
@@ -88,6 +96,9 @@ tests:
           - make
           - ruby -r ./hello.so -e 'hello'
           - ruby libpath.rb
+        else:
+          - call native\bare_path.bat
+          - if %errorlevel% neq 0 exit /b %errorlevel%
 about:
   homepage: https://www.ruby-lang.org/
   license: BSD-2-Clause

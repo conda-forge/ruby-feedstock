@@ -1,6 +1,9 @@
 setlocal enableextensions
 
-CALL win32\configure.bat --prefix=%PREFIX%
+:: Install next to the DLLs in Library\bin. Windows searches the directory of
+:: ruby.exe first, but System32 before PATH. From %PREFIX%\bin, an OpenSSL in
+:: System32 would be loaded instead of ours.
+CALL win32\configure.bat --prefix=%LIBRARY_PREFIX%
 if %errorlevel% neq 0 exit /b %errorlevel%
 
 nmake
