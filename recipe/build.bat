@@ -17,6 +17,13 @@ if %errorlevel% neq 0 exit /b %errorlevel%
 :: files with both forward- and backslashes in the prefix.
 for /f "delims=" %%f in ('dir /s /b "%PREFIX%\mkmf.log" 2^>nul') do del /q "%%f"
 
+:: Defaults for RubyGems, e.g. where gems are installed
+for /d %%D in ("%LIBRARY_PREFIX%\lib\ruby\*.0") do (
+    if not exist "%%D\rubygems\defaults" mkdir "%%D\rubygems\defaults"
+    copy "%RECIPE_DIR%\operating_system.rb" "%%D\rubygems\defaults\"
+    if errorlevel 1 exit /b 1
+)
+
 if not exist "%PREFIX%\etc" (
     mkdir "%PREFIX%\etc"
     if %errorlevel% neq 0 exit /b %errorlevel%
