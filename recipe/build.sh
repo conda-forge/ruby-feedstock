@@ -52,6 +52,12 @@ if [[ "${target_platform}" == osx-* ]]; then
   grep -q '"DYLD_FALLBACK_LIBRARY_PATH"' "${rbconfig}"
 fi
 
+# Defaults for RubyGems, e.g. where gems are installed
+for libdir in "${PREFIX}"/lib/ruby/*.0/rubygems; do
+  mkdir -p "${libdir}/defaults"
+  cp "${RECIPE_DIR}/operating_system.rb" "${libdir}/defaults/"
+done
+
 mkdir -p $PREFIX/etc
 mkdir -p $PREFIX/share/rubygems/bin/
 ln -s $PREFIX/bin/ruby $PREFIX/share/rubygems/bin/ruby
