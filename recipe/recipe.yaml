@@ -17,7 +17,7 @@ source:
     - 0002-load-gem-prelude-without-builtin-binary.patch
 
 build:
-  number: 1
+  number: 2
 
 requirements:
   build:
@@ -72,6 +72,7 @@ tests:
       recipe:
         - native/hello.c
         - native/config.rb
+        - native/libpath.rb
     script:
       - ruby --version
       - gem --version
@@ -86,6 +87,7 @@ tests:
           - ruby config.rb
           - make
           - ruby -r ./hello.so -e 'hello'
+          - ruby libpath.rb
 about:
   homepage: https://www.ruby-lang.org/
   license: BSD-2-Clause
