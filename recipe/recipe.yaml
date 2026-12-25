@@ -1,6 +1,6 @@
 context:
   name: ruby
-  version: "4.0.10"
+  version: "4.1.0"
   major_minor: ${{ (version | split('.'))[0:2] | join('.') }}
 
 package:
@@ -9,7 +9,7 @@ package:
 
 source:
   url: https://cache.ruby-lang.org/pub/ruby/${{ major_minor }}/ruby-${{ version }}.tar.gz
-  sha256: b53eef3371fa5d3e3b74340edcd015f06d5d8853968d4e539a5264fce41ed9f1
+  sha256: 26d71377347b7d8c608b562684ebdcd052737586da1b0891c4766ec65a6be2d3
   patches:
     - 0001-fix-rubygems-generate-plugins-nil.patch
     # cross-compiled ruby (no builtin binary) never loaded RubyGems;
@@ -17,7 +17,7 @@ source:
     - 0002-load-gem-prelude-without-builtin-binary.patch
 
 build:
-  number: 3
+  number: 0
 
 requirements:
   build:
